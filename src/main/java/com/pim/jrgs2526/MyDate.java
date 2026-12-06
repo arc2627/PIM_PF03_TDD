@@ -1,5 +1,7 @@
 package com.pim.jrgs2526;
 
+import java.security.InvalidParameterException;
+
 public class MyDate {
 
     public static final String ERR_INVALID_YEAR = "Year value not valid";
@@ -13,11 +15,13 @@ public class MyDate {
     private int year;
 
     public MyDate(int day, Months month, int year){
-        if(month == null){
+        if (month == null) {
             throw new IllegalArgumentException(ERR_INVALID_MONTH);
         }
 
-        if(day < 1 || day > daysInMonth(month, year)){
+        try {
+            validateDate(day, month, year);
+        }catch(IllegalArgumentException e){
             throw new IllegalArgumentException(ERR_INVALID_DATE);
         }
 
@@ -53,10 +57,11 @@ public class MyDate {
     }
 
     public void setDay(int day){
-        if(day < 1 || day > daysInMonth(this.month, this.year)){
+        try{
+            validateDate(day, this.month, this.year);
+        } catch(IllegalArgumentException e){
             throw new IllegalArgumentException(ERR_INVALID_DAY);
         }
-
         this.day = day;
     }
 
@@ -65,7 +70,9 @@ public class MyDate {
     }
 
     public void setMonth(Months month){
-        if(month == null || this.day > daysInMonth(month, this.year)){
+        try{
+            validateDate(this.day, month, this.year);
+        } catch(IllegalArgumentException e){
             throw new IllegalArgumentException(ERR_INVALID_MONTH);
         }
 
@@ -77,13 +84,20 @@ public class MyDate {
     }
 
     public void setYear(int year){
-        if(this.day > daysInMonth(this.month, year)){
+        try{
+            validateDate(this.day, this.month, year);
+        } catch(IllegalArgumentException e){
             throw new IllegalArgumentException(ERR_INVALID_YEAR);
-        }
 
+        }
         this.year = year;
     }
 
+    public void validateDate(int day, Months month, int year){
+        if(day < 1 || day > daysInMonth(month, year)){
+            throw new IllegalArgumentException();
+        }
+    }
 
     public enum Months {
         JANUARY(1),
